@@ -1561,6 +1561,73 @@ html body .cf-home button.cf-life-chip.cf-was-read{border-style:solid;border-col
 @media (min-width:900px){.cf-home .cf-skip-a{max-width:none}}
 @media (prefers-reduced-motion: reduce){html body .cf-home button.cf-life-chip{transition:none}}
 
+/* ---------- v20 (Dec 13) PREVIEW ONLY: one-path wireframe + micro "what is this?" ---------- */
+.cf-wit{position:relative;display:inline-block;vertical-align:baseline}
+html body .cf-home button.cf-wit-btn, html body button.cf-wit-btn{margin:0 0 0 4px;min-height:0;padding:1px 7px 2px;font:600 .72rem/1.3 Inter,system-ui,sans-serif;letter-spacing:.01em;text-transform:none;color:#6B5F52;background:transparent;border:1.4px dashed #8A7A62;border-radius:999px;cursor:pointer;vertical-align:middle}
+html body button.cf-wit-btn:hover,html body button.cf-wit-btn[aria-expanded="true"]{color:#2F5E24;border-color:#3F7A32;background:#F7FBEF}
+html body button.cf-wit-btn:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.cf-wit-pop{display:block;position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);z-index:60;width:min(320px,86vw);padding:12px 14px;text-align:left;font:500 .92rem/1.45 Inter,system-ui,sans-serif;color:#2B241C;background:#FFFDF6;border:1.6px solid #8A7A62;border-radius:10px 13px 9px 12px;box-shadow:3px 4px 0 rgba(43,38,34,.14)}
+.cf-wit-pop[hidden]{display:none}
+.cf-wit--skip{display:block;margin-top:4px}
+.cf-wit--corner{position:fixed;right:10px;top:34px;z-index:50}
+.cf-wit--corner .cf-wit-pop{left:auto;right:0;transform:none}
+.cf-skip .cf-wit{margin-left:8px}
+
+body.cf-v20 .cf-home .cf-journey{display:flex!important;flex-direction:column;align-items:stretch}
+body.cf-v20 .cf-home .cf-journey > #cf-hmap-wrap{order:0;width:100%;max-width:540px;margin:6px auto 4px}
+body.cf-v20 .cf-home .cf-journey > .cf-jhead{order:1}
+body.cf-v20 .cf-home .cf-journey > .cf-jleft{display:none}
+body.cf-v20 .cf-home .cf-jstops{display:none!important}
+body.cf-v20 .cf-home .cf-skip{display:none}
+.cf-v20-hint{margin:0 auto 8px;font:500 .9rem/1.4 Inter,system-ui,sans-serif;color:#5A4F44;text-align:center}
+body.cf-v20 .cf-home #cf-hmap-wrap [data-trail]{cursor:pointer}
+
+.cf-v20-paths .mc-route{display:none}
+.cf-v20-paths.has-path .mc-route.cf-v20-on{display:block}
+.cf-v20-paths{scroll-margin-top:8px}
+html body .cf-home button.cf-v20-lifego{display:inline;margin:0;padding:0;min-height:0;background:none;border:0;cursor:pointer;text-transform:none;letter-spacing:0}
+html body .cf-home button.cf-v20-lifego .cf-life-l{display:inline;text-decoration:underline;text-decoration-style:dashed;text-underline-offset:3px;color:#3F7A32}
+html body .cf-home .cf-way.cf-v20-picked,html body .cf-home button.cf-v20-lifego.cf-v20-picked .cf-life-l{color:#1F4E18}
+
+.cf-v20-fork{position:relative;margin:18px 0 18px 14px;padding:12px 14px 10px 18px;background:#FFFDF6;border:1.8px dashed #8A7A62;border-radius:12px 15px 11px 14px;box-shadow:2px 3px 0 rgba(43,38,34,.08)}
+.cf-v20-fork:before{content:"";position:absolute;left:-15px;top:-18px;bottom:-18px;border-left:2px dashed #B9A98C}
+.cf-v20-fork-dot{position:absolute;left:-22px;top:16px;width:14px;height:14px;border-radius:50%;background:#F2B35C;border:2px solid #7A4A1E;box-shadow:0 0 0 3px #FBF7EE}
+.cf-v20-fork-q{margin:0 0 8px;font:700 1.35rem/1.1 var(--hand, Caveat),cursive;color:#2B241C}
+.cf-v20-fork-row{display:flex;flex-wrap:wrap;gap:6px 8px}
+html body .cf-home .cf-v20-fb{display:inline-block;margin:0;min-height:0;padding:6px 12px;font:600 .82rem/1.3 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;text-decoration:none;color:#2B241C;background:#fff;border:1.8px solid #5E5142;border-radius:10px 12px 9px 11px;cursor:pointer}
+html body .cf-home .cf-v20-fb--keep{background:#E3F0CF;border-color:#3F7A32;color:#1F4E18}
+html body .cf-home .cf-v20-fb--branch{border-style:dashed}
+html body .cf-home .cf-v20-fb:hover{transform:translateY(-1px)}
+html body .cf-home .cf-v20-fb:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.cf-v20-fork-n{margin:8px 0 0;font:500 .76rem/1.35 Inter,system-ui,sans-serif;color:#6B5F52}
+.cf-v20-end{margin:22px 0 8px;padding:12px 14px;text-align:center;border-top:2px dashed #B9A98C}
+.cf-v20-end-h{margin:0 0 8px;font:700 1.3rem/1.1 var(--hand, Caveat),cursive}
+.cf-v20-end .cf-v20-fork-row{justify-content:center}
+.cf-v20-life .cf-v20-life-list{list-style:none;padding:0}
+.cf-v20-story{margin:0 0 12px;padding:10px 12px;background:#FFFDF6;border:1.6px dashed #8A7A62;border-radius:10px 12px 9px 11px}
+.cf-v20-story-h{margin:0 0 4px;font:700 1.2rem/1.1 var(--hand, Caveat),cursive}
+.cf-v20-story-l{margin:0 0 4px 18px;padding:0;font:500 .84rem/1.4 Inter,system-ui,sans-serif}
+.cf-v20-story-n{margin:0;font:500 .74rem/1.35 Inter,system-ui,sans-serif;color:#6B5F52}
+html body .cf-home button.cf-v20-story-c{margin:6px 0 0;padding:2px 0;min-height:0;background:none;border:0;font:600 .76rem Inter,system-ui,sans-serif;color:#3F7A32;text-decoration:underline;text-transform:none;cursor:pointer}
+
+body.cf-v20 .cf-home .cf-journey > #cf-hmap-wrap{margin-left:auto!important;margin-right:auto!important;align-self:center}
+@media (min-width:900px){body.cf-v20 .cf-home .cf-journey > #cf-hmap-wrap{max-width:560px}}
+
+/* v20b: info mark, ask-your-AI link, samples as proof points */
+html body button.cf-wit-btn{padding:0;width:22px;height:22px;font-size:.95rem;line-height:20px;text-align:center;border-radius:50%}
+.cf-wit-t{font-family:Georgia,serif}
+.cf-v20-ask{margin:2px auto 6px;text-align:center}
+.cf-v20-ask[hidden]{display:none}
+.cf-v20-ask-a{font:600 .9rem/1.4 Inter,system-ui,sans-serif;color:#3F7A32;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.cf-v20-sample{margin:6px 0 22px;padding:12px 12px 14px;border:1.8px dashed #8A7A62;border-radius:14px 17px 13px 16px;background:rgba(255,253,246,.7)}
+.cf-v20-sample-h{margin:0 0 8px;font:700 1.3rem/1.1 var(--hand, Caveat),cursive;color:#5A4F44;text-align:center}
+.cf-v20-sample .cf-stop{margin:0 0 10px!important;opacity:1!important;transform:none!important}
+.cf-v20-sample-row{justify-content:center}
+.cf-v20-fork-n em{font-style:italic;font-weight:700}
+.cf-wit--sub .cf-wit-pop{left:auto;right:-6px;transform:none}
+.cf-v20-ask-a{display:inline-block;max-width:32ch;text-wrap:balance}
+.cf-wit--sub .cf-wit-pop{right:-48px}
+
 </style><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FBF7EE"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire"><link rel="preload" as="image" href="park-map-b.webp" type="image/webp"><meta name="description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta property="og:type" content="website"><meta property="og:site_name" content="Campfire essays"><meta property="og:title" content="Get unstuck."><meta property="og:description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta property="og:url" content="https://campfire.michaelcolumbus.com/"><meta property="og:image" content="https://campfire.michaelcolumbus.com/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Get unstuck. (a notebook-style trail map)"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Get unstuck."><meta name="twitter:description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta name="twitter:image" content="https://campfire.michaelcolumbus.com/og/home.png"><link rel="canonical" href="https://campfire.michaelcolumbus.com/"></head>
 <body class="home page page-id-3223 wp-theme-polite wp-child-theme-polite-minimal one-column at-sticky-sidebar">
 <div id="page"><div class="site">
@@ -3696,5 +3763,192 @@ window.CampfireMap={v18:{log:function(){return LOG;},replyText:function(){return
 --><script>(function(){var CF_COUNT_ON=false;if(!CF_COUNT_ON)return;
   var path=location.pathname;   /* never location.href / location.hash / any form field */
   /* navigator.sendBeacon('https://COUNTER.example/count',JSON.stringify({p:path,r:document.referrer?new URL(document.referrer).hostname:''})); */
+})();</script>
+<script>(function(){
+// v20 (Dec 13) PREVIEW ONLY: Michael's one-path wireframe + a micro "what is this?" link. Built as a layer on top of v19; nothing here ships to production.
+var EXPLAIN='It\u2019s a non-award-winning, empirical tool built by a guy who is obsessed with how humans work and has had the privilege of running n=1 experiments in a consulting and software environment for 15+ years';
+var home=document.querySelector('.cf-home'); if(!home) return;
+document.body.classList.add('cf-v20');
+var TN={finding:'Getting hired',starting:'Starting out',growing:'Growing where you are',frontier:'The Frontier',life:'Life, not just work'};
+var ORDER=['finding','starting','growing','frontier'];
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+var journey=document.getElementById('cf-journey'),hero=document.getElementById('choose-top'),sub=document.getElementById('cf-sub');
+
+// ---------- 1. micro link + explanation (Michael's own words, verbatim) ----------
+var wl=E('span','cf-wit'); wl.id='cf-wit';
+var wb=E('button','cf-wit-btn'); wb.type='button'; wb.setAttribute('aria-expanded','false'); wb.setAttribute('aria-controls','cf-wit-pop');
+var wt=E('span','cf-wit-t','ⓘ'); wb.setAttribute('aria-label','what is this?'); wb.title='what is this?'; wt.setAttribute('data-d','wit-label'); wb.appendChild(wt);
+var pop=E('span','cf-wit-pop'); pop.id='cf-wit-pop'; pop.hidden=true; pop.setAttribute('role','note'); pop.textContent=EXPLAIN;
+wl.appendChild(wb); wl.appendChild(pop);
+wb.addEventListener('click',function(){var o=pop.hidden;pop.hidden=!o;wb.setAttribute('aria-expanded',o?'true':'false');});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.hidden){pop.hidden=true;wb.setAttribute('aria-expanded','false');wb.focus();}});
+function placeWit(where){
+  wl.classList.remove('cf-wit--sub','cf-wit--skip','cf-wit--corner');
+  wl.classList.add('cf-wit--'+where);
+  if(where==='sub'&&sub){sub.appendChild(document.createTextNode(' '));sub.appendChild(wl);}
+  else if(where==='skip'){var sk=document.querySelector('.cf-skip');if(sk)sk.appendChild(wl);}
+  else {var hd=document.querySelector('.main-header')||document.body;hd.appendChild(wl);}
+}
+placeWit('sub');
+window.CFV20={placeWit:placeWit,wit:wl};
+
+// ---------- 2. layout: MAP first, then "Which way?", then the paths ----------
+var mapWrap=document.getElementById('cf-hmap-wrap'), jleft=document.getElementById('cf-jleft'), jhead=journey.querySelector('.cf-jhead'), jstops=document.getElementById('cf-jstops');
+journey.insertBefore(mapWrap,jhead);
+var hint=E('p','cf-v20-hint','Pick where you want to grow. Tap one to open that path.'); hint.id='cf-v20-hint'; hint.setAttribute('data-d','pick-hint');
+var wsub=document.getElementById('cf-which-sub'); wsub.parentNode.insertBefore(hint,wsub.nextSibling); wsub.style.display='none';
+
+// paths live in one holder placed right after the journey
+var holder=E('div','cf-v20-paths'); holder.id='cf-v20-paths';
+journey.parentNode.insertBefore(holder,journey.nextSibling);
+var routes={}; ORDER.forEach(function(k){routes[k]=document.getElementById(k); if(routes[k])holder.appendChild(routes[k]);});
+
+// life path, built from the v19 "Life, not just work" essays
+var lifeChips=[].slice.call(document.querySelectorAll('#cf-life-chips .cf-life-chip'));
+var life=E('section','mc-route cf-v20-life'); life.id='v20-life';
+var lh=E('header','mc-path-head'); lh.appendChild(E('h2','mc-path-title','Life, not just work')); var ls=E('p','mc-path-sub','Soft skills that work anywhere, not just at a job.'); ls.setAttribute('data-d','life-sub'); lh.appendChild(ls); life.appendChild(lh);
+var ll=E('ul','cf-fr-list cf-v20-life-list');
+lifeChips.forEach(function(c){var li=E('li');var b=E('button','cf-fr-read cf-v20-life-read',c.textContent);b.type='button';b.setAttribute('data-read',c.getAttribute('data-read'));b.setAttribute('data-title',c.getAttribute('data-title')||c.textContent);li.appendChild(b);ll.appendChild(li);});
+life.appendChild(ll); holder.appendChild(life); routes.life=life;
+// the life row's label becomes the way into the life path
+var lifeRow=document.getElementById('cf-life');
+var lifeGo=E('button','cf-v20-lifego'); lifeGo.type='button'; lifeGo.id='cf-v20-lifego';
+var lifeLbl=document.getElementById('cf-life-l'); lifeGo.appendChild(lifeLbl); lifeRow.insertBefore(lifeGo,lifeRow.firstChild);
+
+// ---------- 3. story log: every choice is kept in this browser and travels with the question to the reader's own AI ----------
+var LOG=[]; try{LOG=JSON.parse(localStorage.getItem('cf-v20-story')||'[]')||[];}catch(e){LOG=[];}
+function saveLog(){try{localStorage.setItem('cf-v20-story',JSON.stringify(LOG));}catch(e){}}
+function storyLine(){return LOG.length?'MY PATH ON THE SITE SO FAR (the choices I made): '+LOG.join(' > '):'';}
+var about=document.getElementById('cf-about');
+function syncStory(){renderStory();setTimeout(function(){storyKit();patchLinks();},0);}
+function withStory(t){var line=storyLine();if(!line||typeof t!=='string'||t.indexOf('MY PATH ON THE SITE SO FAR')>=0)return t;
+  var H='WHAT I’M LOOKING FOR HELP WITH (my own words):', i=t.indexOf(H);
+  if(i>=0){var j=t.indexOf('\n',i); if(j<0)return t+'\n'+line; return t.slice(0,j)+'\n'+line+t.slice(j);}
+  var K='[Whatever I wrote.]';
+  return t.replace(/\s+$/,'')+'\n'+line;}
+function storyKit(){var line=storyLine();
+  var kt=document.getElementById('cf-kit-text');
+  if(kt&&line&&kt.value.indexOf('MY PATH ON THE SITE SO FAR')<0){var v=kt.value,H='WHAT \u2019M LOOKING FOR HELP WITH (my own words):',i=v.indexOf(H);
+    if(i>=0){var j=v.indexOf('\n',i);if(j<0)j=v.length;kt.value=v.slice(0,j)+'\n'+line+v.slice(j);}else kt.value=v+'\n'+line;}
+  var pe=document.getElementById('cf-prompt-text');
+  if(pe&&line&&pe.value.indexOf('MY PATH ON THE SITE SO FAR')<0)pe.value=withStory(pe.value);}
+function patchLinks(){storyKit();var line=storyLine();document.querySelectorAll('.cf-ai-btn[data-tpl]').forEach(function(b){var h=b.getAttribute('href')||'';var i=h.indexOf('?q=');if(i<0)return;var q;try{q=decodeURIComponent(h.slice(i+3));}catch(e){return;}var nq=withStory(q);if(nq!==q)b.setAttribute('href',h.slice(0,i+3)+encodeURIComponent(nq));});}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.cf-ai-btn,[data-copy],#cf-copy-kit,.cf-copy-btn,button');if(!t)return;patchLinks();},true);
+document.addEventListener('copy',function(e){var line=storyLine();if(!line)return;var sel=String(document.getSelection()||'');},true);
+if(navigator.clipboard&&navigator.clipboard.writeText){var _w=navigator.clipboard.writeText.bind(navigator.clipboard);navigator.clipboard.writeText=function(t){try{if(typeof t==='string'&&/WHAT I’M LOOKING FOR HELP WITH|Put me on the map|=== /.test(t))t=withStory(t);}catch(e){}return _w(t);};}
+var _ce=document.execCommand.bind(document);document.execCommand=function(cmd){try{if(String(cmd).toLowerCase()==='copy'){var ae=document.activeElement;if(ae&&ae.tagName==='TEXTAREA'&&/WHAT I’M LOOKING FOR HELP WITH/.test(ae.value)){var nv=withStory(ae.value);if(nv!==ae.value)ae.value=nv;}}}catch(e){}return _ce.apply(null,arguments);};
+var storyBox=E('div','cf-v20-story'); storyBox.id='cf-v20-story'; storyBox.hidden=true;
+function renderStory(){
+  storyBox.innerHTML='';
+  if(!LOG.length){storyBox.hidden=true;return;}
+  storyBox.hidden=false;
+  storyBox.appendChild(E('p','cf-v20-story-h','Your path so far'));
+  var ol=E('ol','cf-v20-story-l'); LOG.forEach(function(x){ol.appendChild(E('li',null,x));}); storyBox.appendChild(ol);
+  storyBox.appendChild(E('p','cf-v20-story-n','Goes to your AI with your question. Saved only in this browser.'));
+  var c=E('button','cf-v20-story-c','Start this path over'); c.type='button'; c.addEventListener('click',function(){LOG=[];saveLog();syncStory();}); storyBox.appendChild(c);
+}
+var ai=document.getElementById('ai'); if(ai){var kit=ai.querySelector('.cf-kit')||ai; kit.insertBefore(storyBox,kit.firstChild);}
+
+// ---------- 4. decision points (forks) along each path ----------
+var FORKS={
+ finding:{after:[3,6],branch:['starting','life']},
+ starting:{after:[3,6],branch:['growing','life']},
+ growing:{after:[2,4],branch:['frontier','life']},
+ frontier:{after:[3,6],branch:['growing','life']},
+ life:{after:[2],branch:['starting','growing']}
+};
+function itemsOf(k){var r=routes[k];if(!r)return [];return [].slice.call(r.querySelectorAll(k==='frontier'||k==='life'?'.cf-fr-list > li':'article.mc-stop'));}
+function titleOf(it){var h=it.querySelector('.mc-stop-q,button');return h?h.textContent.trim():'';}
+function makeFork(k,n){
+  var f=E('div','cf-v20-fork'); f.setAttribute('data-path',k);
+  var dot=E('span','cf-v20-fork-dot'); dot.setAttribute('aria-hidden','true'); f.appendChild(dot);
+  var q=E('p','cf-v20-fork-q','Which way from here?'); q.setAttribute('data-d','fork-h'); f.appendChild(q);
+  var row=E('div','cf-v20-fork-row');
+  var keep=E('button','cf-v20-fb cf-v20-fb--keep','Keep going'); keep.type='button'; keep.setAttribute('data-d','fork-keep'); row.appendChild(keep);
+  FORKS[k].branch.forEach(function(b){var x=E('button','cf-v20-fb cf-v20-fb--branch','Branch to '+TN[b]); x.type='button'; x.setAttribute('data-branch',b); row.appendChild(x);});
+  var ch=E('button','cf-v20-fb cf-v20-fb--change','Change paths'); ch.type='button'; ch.setAttribute('data-d','fork-change'); row.appendChild(ch);
+  f.appendChild(row);
+  var note=E('p','cf-v20-fork-n'); note.appendChild(document.createTextNode('Your choices ')); var em=E('em',null,'are'); note.appendChild(em); note.appendChild(document.createTextNode(' your story.')); note.setAttribute('data-d','fork-note'); f.appendChild(note);
+  keep.addEventListener('click',function(){LOG.push('Kept going on '+TN[k]);saveLog();syncStory();f.classList.add('is-done');keep.textContent='Kept going \u2713';
+    var nx=f.nextElementSibling; if(nx)nx.scrollIntoView({behavior:'smooth',block:'start'});});
+  row.querySelectorAll('[data-branch]').forEach(function(x){x.addEventListener('click',function(){var b=x.getAttribute('data-branch');LOG.push('Branched from '+TN[k]+' to '+TN[b]);saveLog();syncStory();show(b,true);});});
+  ch.addEventListener('click',function(){LOG.push('Changed paths at a fork on '+TN[k]);saveLog();syncStory();backToPicker();});
+  return f;
+}
+function addForks(k){
+  var r=routes[k]; if(!r||r.getAttribute('data-v20-forks'))return; r.setAttribute('data-v20-forks','1');
+  var items=itemsOf(k);
+  FORKS[k].after.forEach(function(n,i){var it=items[n-1]; if(!it)return; it.parentNode.insertBefore(makeFork(k,i),it.nextSibling);});
+  // end of path
+  var end=E('div','cf-v20-end');
+  var eh=E('p','cf-v20-end-h','End of this path. Take your story to your AI.'); eh.setAttribute('data-d','end-h'); end.appendChild(eh);
+  var row=E('div','cf-v20-fork-row');
+  var aiB=E('a','cf-v20-fb cf-v20-fb--keep','Take your path to your AI \u2193'); aiB.href='#ai'; row.appendChild(aiB);
+  var oth=E('button','cf-v20-fb cf-v20-fb--change','Pick another path'); oth.type='button'; oth.addEventListener('click',function(){LOG.push('Finished '+TN[k]+' and went back to pick another path');saveLog();syncStory();backToPicker();}); row.appendChild(oth);
+  end.appendChild(row);
+  (r.querySelector('.mc-stops')||r.querySelector('.cf-fr-list')||r).appendChild(end);
+  // the old "see all four" back link now returns to the path picker
+  r.querySelectorAll('.mc-back').forEach(function(a){a.textContent='\u2190 Change paths';a.addEventListener('click',function(e){e.preventDefault();backToPicker();});});
+}
+
+// ---------- 4b. samples as proof points inside each path (Michael, Dec 13: "these are for if you don't know what to ask and are meant to be proof points...") ----------
+var SAMPLES={finding:0,starting:1,growing:2,frontier:3};
+var SAMPLE_BRANCH={finding:['starting','life'],starting:['growing','life'],growing:['frontier','life'],frontier:['growing','life']};
+var ASK=E('p','cf-v20-ask'); ASK.id='cf-v20-ask';
+var askA=E('a','cf-v20-ask-a','Already know your question? Ask your AI \u2193'); askA.href='#ai'; askA.setAttribute('data-d','ask-link'); ASK.appendChild(askA);
+journey.parentNode.insertBefore(ASK,journey);
+function goAi(seed){
+  var box=document.getElementById('cf-about');
+  if(box&&seed&&!box.value.trim()){box.value=seed;box.dispatchEvent(new Event('input',{bubbles:true}));}
+  var ai=document.getElementById('ai'); if(ai)window.scrollTo({top:ai.getBoundingClientRect().top+window.scrollY-8,behavior:'smooth'});
+  if(box)setTimeout(function(){try{box.focus({preventScroll:true});}catch(e){}},500);
+}
+function addSample(k){
+  var r=routes[k]; if(!r||r.getAttribute('data-v20-sample')||SAMPLES[k]==null)return;
+  var src=document.getElementById('cf-stop-'+SAMPLES[k]); if(!src)return;
+  r.setAttribute('data-v20-sample','1');
+  var wrap=E('div','cf-v20-sample'); wrap.setAttribute('data-path',k);
+  var fr=E('p','cf-v20-sample-h','An example, if you don\u2019t know what to ask'); fr.setAttribute('data-d','sample-frame'); wrap.appendChild(fr);
+  var cl=src.cloneNode(true); cl.removeAttribute('id'); cl.classList.add('cf-in');
+  cl.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id');});
+  cl.querySelectorAll('.cf-take-ai,.cf-dp-open').forEach(function(x){var pp=x.closest('p'); (pp||x).remove();});
+  wrap.appendChild(cl);
+  var row=E('div','cf-v20-fork-row cf-v20-sample-row');
+  var ex=E('button','cf-v20-fb cf-v20-fb--keep','Take this further with your AI \u2193'); ex.type='button'; ex.setAttribute('data-d','sample-expand'); row.appendChild(ex);
+  SAMPLE_BRANCH[k].forEach(function(b){var x=E('button','cf-v20-fb cf-v20-fb--branch','Branch to '+TN[b]); x.type='button'; x.setAttribute('data-branch',b); row.appendChild(x);});
+  wrap.appendChild(row);
+  ex.addEventListener('click',function(){var sit=(src.querySelector('.cf-stop-sit')||{}).textContent||'';sit=sit.replace(/^[\u201c"]|[\u201d"]$/g,'');
+    LOG.push('Took the '+TN[k]+' example further with my AI');saveLog();syncStory();goAi(sit);});
+  row.querySelectorAll('[data-branch]').forEach(function(x){x.addEventListener('click',function(){var b=x.getAttribute('data-branch');LOG.push('Branched from the '+TN[k]+' example to '+TN[b]);saveLog();syncStory();show(b,true);});});
+  var head=r.querySelector('.mc-path-head'); head.parentNode.insertBefore(wrap,head.nextSibling);
+}
+// ---------- 5. pick one path, scroll only that one ----------
+var picked=null;
+function show(k,fromBranch){
+  picked=k; holder.classList.add('has-path'); document.body.setAttribute('data-v20-path',k);
+  Object.keys(routes).forEach(function(x){if(routes[x])routes[x].classList.toggle('cf-v20-on',x===k);});
+  addForks(k); addSample(k);
+  document.querySelectorAll('.cf-way').forEach(function(b){b.classList.toggle('cf-v20-picked',b.classList.contains('cf-way--'+k));});
+  lifeGo.classList.toggle('cf-v20-picked',k==='life');
+  var top=holder.getBoundingClientRect().top+window.scrollY-8; window.scrollTo({top:top,behavior:'smooth'});
+}
+function backToPicker(){
+  picked=null; holder.classList.remove('has-path'); document.body.removeAttribute('data-v20-path');
+  Object.keys(routes).forEach(function(x){if(routes[x])routes[x].classList.remove('cf-v20-on');});
+  var t=journey.getBoundingClientRect().top+window.scrollY-8; window.scrollTo({top:t,behavior:'smooth'});
+}
+document.addEventListener('click',function(e){
+  var w=e.target.closest&&e.target.closest('.cf-way');
+  if(w){e.preventDefault();e.stopPropagation();var k=(w.className.match(/cf-way--(\w+)/)||[])[1];if(!k)return;
+    if(LOG[LOG.length-1]!=='Picked '+TN[k]){LOG.push('Picked '+TN[k]);saveLog();syncStory();} show(k);return;}
+  if(e.target.closest&&e.target.closest('#cf-v20-lifego')){e.preventDefault();if(LOG[LOG.length-1]!=='Picked '+TN.life){LOG.push('Picked '+TN.life);saveLog();syncStory();}show('life');return;}
+  var area=e.target.closest&&e.target.closest('#cf-hmap-wrap [data-trail]');
+  if(area){var t=area.getAttribute('data-trail');if(TN[t]){e.preventDefault();e.stopPropagation();if(LOG[LOG.length-1]!=='Picked '+TN[t]){LOG.push('Picked '+TN[t]+' from the map');saveLog();syncStory();}show(t);}}
+},true);
+document.addEventListener('input',function(){setTimeout(function(){storyKit();patchLinks();},0);},true);
+document.addEventListener('click',function(){setTimeout(function(){storyKit();patchLinks();},0);},false);
+// returning from the AI (#r=) or deep links: leave v19 behavior alone
+syncStory();
+window.CFV20.show=show; window.CFV20.back=backToPicker; window.CFV20.log=function(){return LOG.slice();};
 })();</script>
 </body></html>
