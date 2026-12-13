@@ -1546,6 +1546,21 @@ html body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 @media (max-width:600px){.cf-rd-acts .cf-rd-bring{margin-left:0;width:100%}}
 @media print{html body{background-image:none!important}.cf-reply,.cf-log,.cf-logline,.cf-wait,.cf-near-open,.cf-readmark,.cf-rd-also{display:none!important}.cf-home .cf-take::after{display:none}.cf-home .cf-rread{box-shadow:none;background:none!important;border:0;padding:0 0 4pt;margin:0 0 4pt}.cf-home .cf-rread::before{display:none}}
 
+/* ---------- v19 (Dec 13): context under “Which way?”, what-it-solves-for cues, the not-about-a-job row ---------- */
+.cf-home .cf-which-sub{margin:0 auto 10px;max-width:34ch;text-align:center;font:500 .98rem/1.4 Inter,system-ui,sans-serif;color:#5A4F44;text-wrap:balance}
+.cf-home .cf-way-sub{white-space:normal!important;text-wrap:balance;max-width:19ch}
+@media (min-width:900px){.cf-home .cf-way-sub{max-width:24ch}.cf-home .cf-which-sub{max-width:60ch;font-size:1rem}}
+.cf-home .cf-life{margin:0 auto 10px;max-width:720px;text-align:center}
+.cf-home .cf-life-l{margin:0 0 6px;font:600 .84rem/1.35 Inter,system-ui,sans-serif;color:#6B5F52;letter-spacing:.01em}
+.cf-home .cf-life-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px}
+html body .cf-home button.cf-life-chip{margin:0;min-height:0;padding:4px 11px 5px;font:600 .78rem/1.25 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:#3B3228;background:#FFFDF6;border:1.6px dashed #8A7A62;border-radius:999px;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+html body .cf-home button.cf-life-chip:hover{background:#F7FBEF;border-color:#3F7A32;transform:translateY(-1px)}
+html body .cf-home button.cf-life-chip:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+html body .cf-home button.cf-life-chip.cf-was-read{border-style:solid;border-color:#3F7A32}
+.cf-home .cf-skip-a{max-width:34ch;text-wrap:balance;line-height:1.35}
+@media (min-width:900px){.cf-home .cf-skip-a{max-width:none}}
+@media (prefers-reduced-motion: reduce){html body .cf-home button.cf-life-chip{transition:none}}
+
 </style><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FBF7EE"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire"><link rel="preload" as="image" href="park-map-b.webp" type="image/webp"><meta name="description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta property="og:type" content="website"><meta property="og:site_name" content="Campfire essays"><meta property="og:title" content="Get unstuck."><meta property="og:description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta property="og:url" content="https://campfire.michaelcolumbus.com/"><meta property="og:image" content="https://campfire.michaelcolumbus.com/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Get unstuck. (a notebook-style trail map)"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Get unstuck."><meta name="twitter:description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta name="twitter:image" content="https://campfire.michaelcolumbus.com/og/home.png"><link rel="canonical" href="https://campfire.michaelcolumbus.com/"></head>
 <body class="home page page-id-3223 wp-theme-polite wp-child-theme-polite-minimal one-column at-sticky-sidebar">
 <div id="page"><div class="site">
@@ -1557,11 +1572,13 @@ html body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div class="mc-home cf-home" id="top">
 <div class="cf-top">
 <section class="cf-hero" id="choose-top">
-<p class="cf-skip"><a class="cf-skip-a" href="#ai">Skip the examples — map yours <span aria-hidden="true">↓</span></a></p>
+<p class="cf-skip"><a class="cf-skip-a" href="#ai"><span data-d="skip">Skip the examples. Describe where you’re stuck, get a map of your own</span> <span aria-hidden="true">↓</span></a></p>
 </section>
 <section class="cf-journey" id="cf-journey" aria-labelledby="cf-which">
 <div class="cf-jhead"><h2 class="cf-which" id="cf-which">Which way?</h2>
-<div class="cf-ways" role="group" aria-label="Which way?"><button type="button" class="cf-way cf-way--finding" data-ex="0" aria-pressed="false"><span class="cf-way-name">Getting hired</span><span class="cf-way-sub">screens &amp; interviews</span></button><button type="button" class="cf-way cf-way--starting" data-ex="1" aria-pressed="false"><span class="cf-way-name">Starting out</span><span class="cf-way-sub">first weeks on the job</span></button><button type="button" class="cf-way cf-way--growing" data-ex="2" aria-pressed="false"><span class="cf-way-name">Growing where you are</span><span class="cf-way-sub">grow, stay, or go?</span></button><button type="button" class="cf-way cf-way--frontier" data-ex="3" aria-pressed="false"><span class="cf-way-name">The Frontier</span><span class="cf-way-sub">leading &amp; hard calls</span></button></div>
+<p class="cf-which-sub" id="cf-which-sub" data-d="which-sub">Pick where you want to grow. Tap one to see a sample.</p>
+<div class="cf-ways" role="group" aria-label="Which way?"><button type="button" class="cf-way cf-way--finding" data-ex="0" aria-pressed="false"><span class="cf-way-name">Getting hired</span><span class="cf-way-sub" data-d="cue-finding">land the next role</span></button><button type="button" class="cf-way cf-way--starting" data-ex="1" aria-pressed="false"><span class="cf-way-name">Starting out</span><span class="cf-way-sub" data-d="cue-starting">start strong, earn trust early</span></button><button type="button" class="cf-way cf-way--growing" data-ex="2" aria-pressed="false"><span class="cf-way-name">Growing where you are</span><span class="cf-way-sub" data-d="cue-growing">get even better</span></button><button type="button" class="cf-way cf-way--frontier" data-ex="3" aria-pressed="false"><span class="cf-way-name">The Frontier</span><span class="cf-way-sub" data-d="cue-frontier">lead people, make hard calls</span></button></div>
+<div class="cf-life" id="cf-life" role="group" aria-labelledby="cf-life-l"><p class="cf-life-l" id="cf-life-l" data-d="life-label">Life, not just work. Start with these:</p><div class="cf-life-chips" id="cf-life-chips" data-d="life-set"><button type="button" class="cf-life-chip" data-read="starting-2" data-title="Soft Skills 101">Soft Skills 101</button><button type="button" class="cf-life-chip" data-read="starting-3" data-title="Establishing Trust">Establishing Trust</button><button type="button" class="cf-life-chip" data-read="starting-b-apology-wrap" data-title="Apologies That Land">Apologies That Land</button><button type="button" class="cf-life-chip" data-read="starting-8" data-title="The Graceful Exit">The Graceful Exit</button></div></div>
 </div>
 <div class="cf-jleft" id="cf-jleft">
 <p class="cf-jreset"><button type="button" class="cf-ex-reset" id="cf-ex-reset" hidden>Reset map</button></p>
