@@ -1,0 +1,9 @@
+# Campfire essays: a career trail map for your own AI (prototype preview)
+
+> Instructions and essays for an AI helping a reader find their place on the map.
+
+- [Kit: instructions + catalog of essay pages](https://campfire.michaelcolumbus.com/kit.txt)
+- [Full kit: instructions + all essays in one file](https://campfire.michaelcolumbus.com/kit-full.txt)
+- Trail packs (every essay on one trail): https://campfire.michaelcolumbus.com/t/getting-hired.txt, https://campfire.michaelcolumbus.com/t/starting-out.txt, https://campfire.michaelcolumbus.com/t/growing.txt, https://campfire.michaelcolumbus.com/t/frontier.txt
+- [Debrief instructions (round 2: what happened after trying the map)](https://campfire.michaelcolumbus.com/debrief.txt)
+- [Goal grid instructions (one goal, 8 pillars, starter habits)](https://campfire.michaelcolumbus.com/harada.txt)
