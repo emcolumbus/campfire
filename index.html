@@ -124,6 +124,36 @@ textarea:focus{outline:2px solid var(--moss);outline-offset:1px}
 .aifb input{flex:1;min-width:130px;border:1px solid #cdbf9f;border-radius:8px;background:#fffdf7;padding:4px 8px;font:inherit;color:var(--ink)}
 .aifb .fbsend{border:1px solid #b9ab8c;background:var(--paper2);border-radius:999px;padding:2px 11px;font:inherit;color:var(--ink);cursor:pointer}
 .aifb .fbsend:hover{border-color:var(--moss)}
+/* UX polish: quiet lens switch in card header, TL;DR callout, Read next links, back-to-breakdown */
+.liveai .aihead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
+.liveai .aihead .lbl{margin-bottom:0}
+.lensquiet{font-family:var(--ui);font-size:12px;color:var(--ink2);opacity:.8;white-space:nowrap}
+.lensquiet button{border:0;background:none;padding:0;font:inherit;color:var(--ink2);text-decoration:underline;text-decoration-color:rgba(90,76,60,.4);text-underline-offset:2px;cursor:pointer}
+.lensquiet button:hover{color:var(--mossd);opacity:1}
+.lensquiet button:focus-visible{outline:2px solid var(--ember2);outline-offset:2px;border-radius:3px}
+.secrow .lensquiet{margin-left:auto}
+.liveai .aitldr-box{margin:2px 0 12px;padding:9px 12px 10px;border:1px solid #d9cdb0;border-left:3px solid var(--moss);border-radius:8px;background:rgba(238,240,223,.62);font-size:17px;line-height:1.45;color:var(--ink)}
+.liveai .aitldr-box .aitldr{font-family:var(--ui);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mossd);margin-right:6px;vertical-align:1px}
+.liveai .livebody .airn{margin:12px 0 2px}
+.liveai .rnlist{list-style:none;margin:4px 0 2px;padding:0}
+.liveai .rnlist li{margin:5px 0;padding-left:14px;position:relative;line-height:1.45}
+.liveai .rnlist li:before{content:"·";position:absolute;left:3px;color:var(--mossd)}
+.liveai .rnlink{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--mossd);text-decoration:underline;text-decoration-color:rgba(79,90,48,.45);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;text-align:left}
+.liveai .rnlink:after{content:" \2192";display:inline-block;font-weight:400;transition:transform .15s}
+.liveai .rnlink:hover{color:var(--ember);text-decoration-color:var(--ember)}
+.liveai .rnlink:hover:after{transform:translateX(2px)}
+.liveai .rnlink:focus-visible{outline:2px solid var(--ember2);outline-offset:2px;border-radius:3px}
+.liveai .rnlink.seen{color:var(--ink2);text-decoration-style:dotted}
+.liveai .rnlink.seen:after{content:" \2713";font-size:.85em}
+.liveai .rnwhy{color:var(--ink2)}
+.tool{scroll-margin-top:14px}
+.tool.landed,.liveai.landed{animation:landpulse 1.6s ease-out}
+@keyframes landpulse{0%{box-shadow:0 0 0 0 rgba(224,138,60,.55);border-color:var(--ember2)}60%{box-shadow:0 0 0 7px rgba(224,138,60,.12)}100%{box-shadow:0 0 0 0 rgba(224,138,60,0)}}
+.liveai{scroll-margin-top:14px}
+.backbd{display:block;margin:12px 0 2px;border:1px dashed #cdbf9f;background:rgba(251,247,238,.8);border-radius:999px;padding:3px 12px;font-family:var(--ui);font-size:12.5px;color:var(--mossd);cursor:pointer}
+.backbd:hover{border-color:var(--moss);background:#f1ecdc}
+.backbd[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.tool.landed,.liveai.landed{animation:none;outline:2px solid var(--ember2)}}
 @media (min-width:900px){.wrap{max-width:720px}h1{font-size:30px}.hero img{width:180px}}
 @media (max-width:420px){h1{font-size:23px}.hero img{width:124px}.mbadge,.mbadge .badge-img{width:42px;height:42px}}
 </style>
@@ -188,7 +218,7 @@ function toolCard(slug, label) {
     '<span class="mbadge" aria-hidden="true"><img class="badge-img" src="art/badges/' + e.slug + '.webp" alt="" width="46" height="46" loading="lazy"></span>' +
     '<span class="tmeta">' + (label ? '<span class="note">' + esc(label) + '</span>' : '') +
     '<span class="tname">' + esc(e.title) + '<span class="kind ' + k + '">' + esc(e.kind || '') + '</span></span><span class="topen">“' + esc(e.open) + '”</span></span></summary>' +
-    '<div class="tbody">' + e.html + '<div class="src">Verbatim Campfire essay</div></div></details>';
+    '<div class="tbody">' + e.html + '<div class="src">Verbatim Campfire essay</div><button type="button" class="backbd" hidden>↑ Back to breakdown</button></div></details>';
 }
 function promptFor(situation, text, slugs) {
   const tools = slugs.map(s => '- ' + bySlug[s].title).join('\n');
@@ -313,7 +343,7 @@ function pullTools(forcedLens) {
   const label = lensB === "life" ? "Life" : "Career", otherLabel = other === "life" ? "Life" : "Career";
   const r = match(text, lensB), top = r[0] ? r[0][0] : 0, floor = Math.max(3, top * 0.45);
   const picks = top >= 3 ? r.filter(x => x[0] >= floor).slice(0, 5).map(x => x[1]) : (top > 0 ? [r[0][1]] : []);
-  const flipHtml = '<span class="flip">' + label + ' lens · <button type="button" id="flipLens">Switch to ' + otherLabel + '</button></span>';
+  const flipHtml = '<span class="flip lensquiet lensfallback"' + (CAMPFIRE_AI_ENDPOINT ? ' hidden' : '') + '>' + label + ' lens · <button type="button" class="flipLens" data-lens="' + other + '">Switch to ' + otherLabel + '</button></span>';
   $("#afterB").innerHTML = picks.length
     ? '<div class="secrow"><div class="sec">What applies here</div>' + flipHtml + '</div><div class="tools" id="toolsB">' + picks.map(t => toolCard(t)).join("") + "</div>" + lensPanel("Lens: " + label, text, picks)
     : '<div class="secrow"><div class="sec">What applies here</div>' + flipHtml + '</div><div class="panel"><p style="margin:0">Nothing in the current 25 essays hits this directly yet—try different words or switch lens.</p></div>';
@@ -321,7 +351,7 @@ function pullTools(forcedLens) {
   if (CAMPFIRE_AI_ENDPOINT) { const oldAi = document.getElementById('liveAiB'); if (oldAi) oldAi.remove(); } // innerHTML above detaches the card; re-placed by runLiveAI
   runLiveAI("B", text, label, picks.length ? picks : r.slice(0, 3).map(x => x[1]));
   $("#afterB").hidden = false;
-  $("#flipLens").addEventListener("click", () => pullTools(other));
+  document.querySelectorAll('#afterB .flipLens').forEach(b => b.addEventListener('click', () => pullTools(b.dataset.lens)));
   if (!forcedLens) $("#afterB").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 $("#goB").addEventListener("click", () => pullTools());
@@ -340,22 +370,136 @@ function aiEssayPayload(slugs) {
     return { slug: e.slug, title: e.title, type: e.kind || '', hook: e.open || '', body: body.slice(0, 2600) };
   });
 }
+function lensQuietHtml() {
+  const label = lensB === 'life' ? 'Life' : 'Career', other = lensB === 'life' ? 'career' : 'life', otherLabel = other === 'life' ? 'Life' : 'Career';
+  return '<span class="lensquiet">' + label + ' lens · <button type="button" class="flipLens" data-lens="' + other + '">Switch to ' + otherLabel + '</button></span>';
+}
+/* Essay-title matching for Read next items: case-insensitive, ignores (Framework)/(Skill)/(Essay) tags and punctuation. */
+function normTitle(t) {
+  return String(t || '').toLowerCase()
+    .replace(/\((framework|skill|essay)\)/g, ' ')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+const TITLE_INDEX = ESSAYS.map(e => ({ slug: e.slug, n: normTitle(e.title) })).sort((a, b) => b.n.length - a.n.length);
+function stripKindTags(t) { return String(t).replace(/\s*\((framework|skill|essay)\)/ig, ''); }
+function findTitle(text) {
+  const n = normTitle(text);
+  for (const t of TITLE_INDEX) if (n === t.n || n.startsWith(t.n + ' ')) return t.slug;
+  return null;
+}
+function matchReadNext(item) {
+  const clean = stripKindTags(item.replace(/\*\*/g, '')).trim();
+  // Split "Title - reason" on the first dash/colon separator.
+  const sep = clean.match(/\s+[\-–—]\s*|\s*[–—]\s*|:\s+/);
+  let head = clean, reason = '';
+  if (sep && sep.index > 0) { head = clean.slice(0, sep.index); reason = clean.slice(sep.index + sep[0].length).trim(); }
+  let slug = findTitle(head);
+  if (!slug && reason) { slug = findTitle(clean); if (slug) reason = ''; }
+  if (!slug) return null;
+  return { slug, title: bySlug[slug].title, reason: stripKindTags(reason).trim() };
+}
+function renderReadNextItem(item, done) {
+  const m = done ? matchReadNext(item) : null;
+  if (!m) return '<li>' + esc(stripKindTags(item)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</li>';
+  return '<li><button type="button" class="rnlink" data-slug="' + m.slug + '">' + esc(m.title) + '</button>' +
+    (m.reason ? ' <span class="rnwhy">- ' + esc(m.reason) + '</span>' : '') + '</li>';
+}
 function aiRender(text, done) {
   const lines = String(text).replace(/\r/g, '').split(/\n/).map(l => l.trim()).filter(Boolean);
-  return lines.map(l => {
-    const bullet = /^[-*·]\s+/.test(l);
-    let h = esc(l.replace(/^[-*·]\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    h = h.replace(/^TL;?DR:?\s*/i, '<span class="aitldr">TL;DR:</span> ');
-    h = h.replace(/^Read next:?\s*/i, '<span class="rn">Read next</span> ');
-    return '<p' + (bullet ? ' style="margin:.15em 0 .15em .6em"' : '') + '>' + (bullet ? '· ' : '') + h + '</p>';
-  }).join('');
+  let out = '', inRN = false, rnItems = [], tldrDone = false;
+  const flushRN = () => {
+    if (!rnItems.length) return;
+    out += '<ul class="rnlist">' + rnItems.map(it => renderReadNextItem(it, done)).join('') + '</ul>';
+    rnItems = [];
+  };
+  lines.forEach((l, i) => {
+    const bullet = /^[-*·•]\s+/.test(l);
+    const body = l.replace(/^[-*·•]\s+/, '');
+    if (/^(\*\*)?read next:?(\*\*)?/i.test(body)) {
+      flushRN(); inRN = true;
+      out += '<p class="airn"><span class="rn">Read next</span></p>';
+      const rest = body.replace(/^(\*\*)?read next:?(\*\*)?\s*/i, '').trim();
+      if (rest) rnItems.push(rest);
+      return;
+    }
+    if (inRN) {
+      // bullet items, or plain lines that start with a known essay title
+      if (bullet || matchReadNext(body)) { rnItems.push(body); return; }
+      flushRN(); inRN = false;
+    }
+    let h = esc(body).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    if (!tldrDone && /^TL;?DR:?\s*/i.test(body)) {
+      tldrDone = true;
+      out += '<div class="aitldr-box"><span class="aitldr">TL;DR</span>' + h.replace(/^TL;?DR:?\s*/i, '') + '</div>';
+      return;
+    }
+    out += '<p' + (bullet ? ' style="margin:.15em 0 .15em .6em"' : '') + '>' + (bullet ? '· ' : '') + h + '</p>';
+  });
+  flushRN();
+  return out;
 }
+
+/* ---------- Read next navigation: open one essay, highlight it, and offer a way back ---------- */
+function syncBackLinks() {
+  document.querySelectorAll('.backbd').forEach(b => {
+    const modeRoot = b.closest('#modeA') ? 'A' : 'B';
+    b.hidden = !document.getElementById('liveAi' + modeRoot);
+  });
+}
+function pulse(el) {
+  el.classList.remove('landed'); void el.offsetWidth; el.classList.add('landed');
+  setTimeout(() => el.classList.remove('landed'), 1800);
+}
+function openReadNext(btn) {
+  const slug = btn.dataset.slug;
+  if (!bySlug[slug]) return;
+  const card = btn.closest('.liveai');
+  const mode = card && card.id === 'liveAiA' ? 'A' : 'B';
+  const root = document.getElementById(mode === 'A' ? 'modeA' : 'modeB');
+  let target = root.querySelector('details.tool[data-slug="' + slug + '"]');
+  if (!target) {
+    // Recommended essay isn't in the matched strip: add it so the link never dead-ends.
+    let host = mode === 'B' ? document.getElementById('toolsB') : document.getElementById('toolsA');
+    if (!host && mode === 'B') {
+      const sec = root.querySelector('#afterB .secrow');
+      host = document.createElement('div'); host.className = 'tools'; host.id = 'toolsB';
+      if (sec) sec.after(host); else root.querySelector('#afterB').appendChild(host);
+    }
+    if (!host) return;
+    host.insertAdjacentHTML('beforeend', toolCard(slug));
+    target = host.querySelector('details.tool[data-slug="' + slug + '"]');
+  }
+  root.querySelectorAll('details.tool[open]').forEach(d => { if (d !== target) d.open = false; });
+  target.open = true;
+  btn.classList.add('seen');
+  syncBackLinks();
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  pulse(target);
+  const sum = target.querySelector('summary'); if (sum) { sum.setAttribute('tabindex', '-1'); try { sum.focus({ preventScroll: true }); } catch (e) {} }
+}
+function backToBreakdown(btn) {
+  const mode = btn.closest('#modeA') ? 'A' : 'B';
+  const card = document.getElementById('liveAi' + mode);
+  if (!card) return;
+  const rn = card.querySelector('.airn') || card;
+  rn.scrollIntoView({ behavior: 'smooth', block: rn === card ? 'start' : 'center' });
+  pulse(card);
+  const link = card.querySelector('.rnlink.seen') || card.querySelector('.rnlink');
+  if (link) { try { link.focus({ preventScroll: true }); } catch (e) {} }
+}
+document.addEventListener('click', ev => {
+  const rn = ev.target.closest('.rnlink'); if (rn) { openReadNext(rn); return; }
+  const back = ev.target.closest('.backbd'); if (back) { backToBreakdown(back); return; }
+  const flip = ev.target.closest('.liveai .flipLens'); if (flip) { pullTools(flip.dataset.lens); }
+});
 function aiCard(mode) {
   let card = document.getElementById('liveAi' + mode);
   if (!card) {
     card = document.createElement('div');
     card.id = 'liveAi' + mode; card.className = 'liveai'; card.setAttribute('aria-live', 'polite');
-    card.innerHTML = '<span class="lbl">Breaking it down</span><div class="aistat">Reading your words against the essays</div><div class="livebody"></div>';
+    card.innerHTML = '<div class="aihead"><span class="lbl">Breaking it down</span>' + (mode === 'B' ? lensQuietHtml() : '') + '</div><div class="aistat">Reading your words against the essays</div><div class="livebody"></div>';
   }
   return card;
 }
@@ -433,7 +577,7 @@ async function runLiveAI(mode, question, lens, slugs) {
   card.querySelector('.livebody').innerHTML = '';
   const oldFb = card.querySelector('.aifb'); if (oldFb) oldFb.remove();
   aiPlace(mode, card);
-  const drop = () => { card.remove(); };
+  const drop = () => { card.remove(); if (mode === 'B') document.querySelectorAll('#afterB .lensfallback').forEach(f => f.hidden = false); syncBackLinks(); };
   const timer = setTimeout(() => ctl.abort('timeout'), 45000);
   try {
     const res = await fetch(CAMPFIRE_AI_ENDPOINT, {
@@ -465,6 +609,7 @@ async function runLiveAI(mode, question, lens, slugs) {
     card.querySelector('.aistat').hidden = true;
     card.querySelector('.livebody').innerHTML = aiRender(text, true);
     fbShow(card, { question: String(question || '').slice(0, 700), lens: lens || '', mode, essays: (slugs || []).slice(0, 5), answer: text.slice(0, 3000) });
+    syncBackLinks();
   } catch (e) {
     if (ctl.signal.aborted && aiCtl[mode] !== ctl) return; // superseded by a newer submit
     if (aiCtl[mode] === ctl) drop();
