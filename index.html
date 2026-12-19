@@ -152,16 +152,6 @@ textarea:focus{outline:2px solid var(--moss);outline-offset:1px}
       <button class="go" id="goB" type="button">Break it down →</button>
     </div>
     <div id="afterB" hidden></div>
-    <div class="drawers">
-      <details class="all" id="allDrawer">
-        <summary>Browse all 25 Campfire tools · <span id="allCount"></span></summary>
-        <div id="allList"></div>
-      </details>
-      <details class="all" id="mapDrawer">
-        <summary>Open the map</summary>
-        <figure class="mapfig"><img src="art/park-map.webp" alt="Watercolor map of the trails around the campfire" loading="lazy"><figcaption>Four trails lead out from the campfire.</figcaption></figure>
-      </details>
-    </div>
   </section>
 </main>
 <script>
@@ -313,7 +303,7 @@ function pullTools(forcedLens) {
   const flipHtml = '<span class="flip">' + label + ' lens · <button type="button" id="flipLens">Switch to ' + otherLabel + '</button></span>';
   $("#afterB").innerHTML = picks.length
     ? '<div class="secrow"><div class="sec">What applies here</div>' + flipHtml + '</div><div class="tools" id="toolsB">' + picks.map(t => toolCard(t)).join("") + "</div>" + lensPanel("Lens: " + label, text, picks)
-    : '<div class="secrow"><div class="sec">What applies here</div>' + flipHtml + '</div><div class="panel"><p style="margin:0">Nothing in the current 25 essays hits this directly yet—try different words, switch lens, or browse all 25 below.</p></div>';
+    : '<div class="secrow"><div class="sec">What applies here</div>' + flipHtml + '</div><div class="panel"><p style="margin:0">Nothing in the current 25 essays hits this directly yet—try different words or switch lens.</p></div>';
   if (picks.length) $("#afterB").innerHTML += ownAiLine(promptFor("Lens: " + label, text, picks));
   if (CAMPFIRE_AI_ENDPOINT) { const oldAi = document.getElementById('liveAiB'); if (oldAi) oldAi.remove(); } // innerHTML above detaches the card; re-placed by runLiveAI
   runLiveAI("B", text, label, picks.length ? picks : r.slice(0, 3).map(x => x[1]));
@@ -325,13 +315,6 @@ $("#goB").addEventListener("click", () => pullTools());
 $("#cycB").addEventListener("click", () => { pIdx = (pIdx + 1) % PROMPTS_B.length; $("#txtB").placeholder = PROMPTS_B[pIdx]; });
 $("#txtB").addEventListener("input", () => { counter($("#txtB"), $("#cntB")); syncCyc(); });
 $("#txtB").addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) pullTools(); });
-(function () {
-  const groups = {};
-  ESSAYS.forEach(e => { const g = (e.trail.split(";")[0] || "Other").replace(/\s*\(side trail\)/, "").trim(); (groups[g] = groups[g] || []).push(e.slug); });
-  const LANDMARK = { "Getting hired": "landmark-gate.png", "Starting out": "landmark-sapling.png", "Growing where you are": "landmark-tree.png", "The Frontier": "landmark-mountains.png" };
-  $("#allList").innerHTML = Object.entries(groups).map(([g, sl]) => '<div class="trailgrp">' + (LANDMARK[g.split(' (')[0]] ? '<img src="art/' + LANDMARK[g.split(' (')[0]] + '" alt="" aria-hidden="true" loading="lazy">' : '') + '<span>' + esc(g) + '</span></div><div class="tools">' + sl.map(s => toolCard(s)).join("") + "</div>").join("");
-  $("#allCount").textContent = ESSAYS.length + " Campfire essays · grows as new ones land";
-})();
 
 /* ---------- Live AI breakdown (only active when CAMPFIRE_AI_ENDPOINT is set) ---------- */
 const aiCtl = { A: null, B: null };
