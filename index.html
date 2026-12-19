@@ -154,6 +154,15 @@ textarea:focus{outline:2px solid var(--moss);outline-offset:1px}
 .backbd:hover{border-color:var(--moss);background:#f1ecdc}
 .backbd[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.tool.landed,.liveai.landed{animation:none;outline:2px solid var(--ember2)}}
+/* Honest fit meter (slim pill above the TL;DR) */
+.aifit{display:flex;align-items:center;gap:9px;margin:2px 0 8px;font-family:var(--ui);font-size:12px;color:var(--ink2);line-height:1.3}
+.aifit .fittrack{flex:0 0 84px;height:8px;border:1px solid rgba(58,48,37,.55);border-radius:999px;background:rgba(251,247,238,.9);overflow:hidden;box-shadow:inset 0 1px 1px rgba(58,48,37,.06)}
+.aifit .fitfill{display:block;height:100%;border-radius:999px}
+.aifit .fitcap b{font-weight:600;color:var(--ink)}
+.aifit.strong .fitfill{background:#6E7B45}
+.aifit.partial .fitfill{background:#8a8a55}
+.aifit.light .fitfill{background:#c08a3e}
+.aifit.none .fitfill{background:#b39a86}
 @media (min-width:900px){.wrap{max-width:720px}h1{font-size:30px}.hero img{width:180px}}
 @media (max-width:420px){h1{font-size:23px}.hero img{width:124px}.mbadge,.mbadge .badge-img{width:42px;height:42px}}
 </style>
@@ -406,8 +415,37 @@ function renderReadNextItem(item, done) {
   return '<li><button type="button" class="rnlink" data-slug="' + m.slug + '">' + esc(m.title) + '</button>' +
     (m.reason ? ' <span class="rnwhy">- ' + esc(m.reason) + '</span>' : '') + '</li>';
 }
+const FIT_STYLE = {
+  strong: { pct: 88, label: 'Strong fit', fallback: 'Directly covered in the essays' },
+  partial: { pct: 55, label: 'Partial fit', fallback: 'Adjacent lens, not a direct match' },
+  light: { pct: 24, label: 'Light fit', fallback: 'Only partly covered here' },
+  none: { pct: 6, label: 'Not covered yet', fallback: 'None of the current essays speak to this' }
+};
+function parseFitLine(line) {
+  const m = String(line || '').trim().match(/^\**FIT:\**\s*(strong|partial|light|none)\**\s*[|:\-–—]\s*(.*)$/i);
+  if (!m) return null;
+  return { level: m[1].toLowerCase(), note: m[2].replace(/\*+/g, '').trim() };
+}
+function fitHtml(fit) {
+  const f = FIT_STYLE[fit.level]; if (!f) return '';
+  const note = fit.note || f.fallback;
+  return '<div class="aifit ' + fit.level + '" role="img" aria-label="' + esc(f.label + '. ' + note) + '"><span class="fittrack" aria-hidden="true"><span class="fitfill" style="width:' + f.pct + '%"></span></span><span class="fitcap"><b>' + f.label + '</b> · ' + esc(note) + '</span></div>';
+}
 function aiRender(text, done) {
-  const lines = String(text).replace(/\r/g, '').split(/\n/).map(l => l.trim()).filter(Boolean);
+  let raw = String(text).replace(/\r/g, '');
+  let fit = null;
+  // Pull off a leading FIT line. While streaming, hold back a partial first line so raw "FIT: par..." never flashes.
+  const lead = raw.replace(/^\s+/, '');
+  if (/^\**F(I(T(:.*)?)?)?$/i.test(lead) && !done) return '';
+  if (/^\**FIT\b/i.test(lead)) {
+    const nl = lead.indexOf('\n');
+    if (nl < 0 && !done) return '';
+    const firstLine = nl < 0 ? lead : lead.slice(0, nl);
+    fit = parseFitLine(firstLine);
+    raw = nl < 0 ? '' : lead.slice(nl + 1);
+    if (!fit && /^\**FIT\b/i.test(firstLine.trim())) { /* malformed FIT line: drop it rather than show raw text */ }
+  }
+  const lines = raw.split(/\n/).map(l => l.trim()).filter(Boolean).filter(l => !/^\**FIT:/i.test(l));
   let out = '', inRN = false, rnItems = [], tldrDone = false;
   const flushRN = () => {
     if (!rnItems.length) return;
@@ -438,7 +476,7 @@ function aiRender(text, done) {
     out += '<p' + (bullet ? ' style="margin:.15em 0 .15em .6em"' : '') + '>' + (bullet ? '· ' : '') + h + '</p>';
   });
   flushRN();
-  return out;
+  return (fit ? fitHtml(fit) : '') + out;
 }
 
 /* ---------- Read next navigation: open one essay, highlight it, and offer a way back ---------- */
@@ -567,10 +605,45 @@ function fbShow(card, ctx) {
   input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); noteRow.querySelector('.fbsend').click(); } });
 }
 
+/* ---------- Run log pings: dwell, engagement, immediate bounce (no cookies, no identifiers) ---------- */
+const CAMPFIRE_PING_ENDPOINT = CAMPFIRE_AI_ENDPOINT ? CAMPFIRE_AI_ENDPOINT.replace(/\/api\/breakdown$/, '/api/ping') : '';
+let curRun = null; // { id, renderedAt, engaged, leftSent }
+function runPing(run, leaving) {
+  if (!run || !run.id || !CAMPFIRE_PING_ENDPOINT) return;
+  const dwell = run.renderedAt ? Date.now() - run.renderedAt : 0;
+  const bounced = leaving && !run.engaged && dwell < 12000 ? 1 : 0;
+  const body = JSON.stringify({ id: run.id, dwellMs: dwell, engaged: run.engaged ? 1 : 0, bounced });
+  try {
+    if (leaving && navigator.sendBeacon) {
+      if (navigator.sendBeacon(CAMPFIRE_PING_ENDPOINT, new Blob([body], { type: 'text/plain' }))) return;
+    }
+  } catch (e) {}
+  try { fetch(CAMPFIRE_PING_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body, keepalive: true }).catch(() => {}); } catch (e) {}
+}
+function markRunEngaged() {
+  if (!curRun || !curRun.id || curRun.engaged) return;
+  curRun.engaged = true;
+  runPing(curRun, false);
+}
+function leaveRun() {
+  if (!curRun || !curRun.id || curRun.leftSent) return;
+  curRun.leftSent = true;
+  runPing(curRun, true);
+}
+window.addEventListener('pagehide', leaveRun);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leaveRun(); else if (curRun) curRun.leftSent = false; });
+document.addEventListener('toggle', ev => { const d = ev.target; if (d && d.matches && d.matches('details.tool') && d.open) markRunEngaged(); }, true);
+document.addEventListener('click', ev => {
+  if (ev.target.closest('.rnlink, .copyprompt, .fbv, .fbsend, .flipLens')) markRunEngaged();
+}, true);
+
 async function runLiveAI(mode, question, lens, slugs) {
   if (!CAMPFIRE_AI_ENDPOINT) return;
   if (aiCtl[mode]) aiCtl[mode].abort();
   const ctl = new AbortController(); aiCtl[mode] = ctl;
+  if (curRun && curRun.id && !curRun.leftSent && !curRun.engaged) leaveRun();
+  const myRun = { id: null, renderedAt: 0, engaged: false, leftSent: false };
+  curRun = myRun;
   const card = aiCard(mode);
   card.hidden = false; card.classList.remove('streaming');
   card.querySelector('.aistat').hidden = false;
@@ -582,7 +655,7 @@ async function runLiveAI(mode, question, lens, slugs) {
   try {
     const res = await fetch(CAMPFIRE_AI_ENDPOINT, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ question: String(question || '').slice(0, 700), lens: lens || '', essays: aiEssayPayload(slugs) })
+      body: JSON.stringify({ question: String(question || '').slice(0, 700), lens: lens || '', mode, essays: aiEssayPayload(slugs) })
     });
     if (!res.ok || !res.body) { drop(); return; }
     const reader = res.body.getReader(), dec = new TextDecoder();
@@ -590,7 +663,7 @@ async function runLiveAI(mode, question, lens, slugs) {
     const handle = line => {
       const l = line.trim(); if (!l.startsWith('data:')) return;
       const d = l.slice(5).trim(); if (!d || d === '[DONE]') return;
-      try { const j = JSON.parse(d); if (j.error) failed = true; if (j.t) text += j.t; } catch (e) {}
+      try { const j = JSON.parse(d); if (j.error) failed = true; if (j.runId) myRun.id = j.runId; if (j.t) text += j.t; } catch (e) {}
     };
     for (;;) {
       const { value, done } = await reader.read();
@@ -608,8 +681,9 @@ async function runLiveAI(mode, question, lens, slugs) {
     if (failed || !text.trim()) { drop(); return; }
     card.querySelector('.aistat').hidden = true;
     card.querySelector('.livebody').innerHTML = aiRender(text, true);
-    fbShow(card, { question: String(question || '').slice(0, 700), lens: lens || '', mode, essays: (slugs || []).slice(0, 5), answer: text.slice(0, 3000) });
+    fbShow(card, { question: String(question || '').slice(0, 700), lens: lens || '', mode, essays: (slugs || []).slice(0, 5), answer: text.replace(/^\s*\**FIT:[^\n]*\n?/i, '').slice(0, 3000) });
     syncBackLinks();
+    if (curRun === myRun) myRun.renderedAt = Date.now();
   } catch (e) {
     if (ctl.signal.aborted && aiCtl[mode] !== ctl) return; // superseded by a newer submit
     if (aiCtl[mode] === ctl) drop();
