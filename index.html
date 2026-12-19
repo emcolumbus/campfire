@@ -274,7 +274,20 @@ function match(text, lens) {
   return pool.map(e => { let sc = 0; q.forEach(w => { if (e._title.has(w)) sc += 4; if (e._kw.has(w)) sc += 3; if (e._body[w]) sc += Math.min(e._body[w], 3); }); return [sc, e.slug]; })
     .sort((a, b) => b[0] - a[0]);
 }
+/* Empty box + Break it down -> use the suggestion currently shown (clean, no "e.g." prefix). */
+function currentSuggestionB() {
+  return String($("#txtB").placeholder || PROMPTS_B[pIdx] || "").replace(/^\s*(?:e\.g\.,?|try:)\s*/i, "").trim().slice(0, 700);
+}
+function useSuggestionIfEmptyB() {
+  if ($("#txtB").value.trim()) return;
+  const sug = currentSuggestionB();
+  if (!sug) return;
+  $("#txtB").value = sug;
+  counter($("#txtB"), $("#cntB"));
+  syncCyc();
+}
 function pullTools(forcedLens) {
+  if (!forcedLens) useSuggestionIfEmptyB();
   const text = $("#txtB").value.trim().slice(0, 700);
   if (!text) { $("#txtB").focus(); return; }
   lensB = forcedLens || detectLens(text);
