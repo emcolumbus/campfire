@@ -47,11 +47,8 @@ textarea:focus{outline:2px solid var(--moss);outline-offset:1px}
 .tool[open]>summary:after{content:"–"}
 .tmeta{display:block;min-width:0;flex:1}
 .tname{font-weight:700;font-size:16.5px;display:block}
-.mbadge{flex:none;width:42px;height:42px;border-radius:50%;background:#f6eedc;border:2px solid #4F5A30;display:grid;place-items:center;position:relative;margin-top:1px;box-shadow:0 1px 0 rgba(58,48,37,.18),inset 0 0 0 1px rgba(255,253,247,.8)}
-.mbadge:before{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px dashed #6E7B45;opacity:.9}
-.mbadge .em{font-size:20px;line-height:1;position:relative;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.mbadge.framework{border-color:#9A5A24}.mbadge.framework:before{border-color:#B8792F}
-.mbadge.playbook{border-color:#3D5560}.mbadge.playbook:before{border-color:#5E7A86}
+.mbadge{flex:none;width:46px;height:46px;display:block;margin-top:0}
+.mbadge .badge-img{display:block;width:46px;height:46px;border-radius:50%}
 .kind{display:inline-block;vertical-align:2px;margin-left:6px;font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border:1px solid #b9ab8c;border-radius:999px;padding:0 6px;color:var(--ink2);background:rgba(244,236,219,.6);line-height:1.6}
 .kind.skill{border-color:#9aa576;color:var(--mossd)}
 .kind.framework{border-color:#c9a06a;color:#8a4f1e}
@@ -105,7 +102,7 @@ textarea:focus{outline:2px solid var(--moss);outline-offset:1px}
 .flip{font-family:var(--ui);font-size:12px;color:var(--ink2)}
 .flip button{border:0;background:none;padding:0;color:var(--mossd);text-decoration:underline;font:inherit;cursor:pointer}
 @media (min-width:900px){.wrap{max-width:720px}h1{font-size:30px}.hero img{width:180px}}
-@media (max-width:420px){h1{font-size:23px}.hero img{width:124px}.mbadge{width:38px;height:38px}.mbadge .em{font-size:18px}}
+@media (max-width:420px){h1{font-size:23px}.hero img{width:124px}.mbadge,.mbadge .badge-img{width:42px;height:42px}}
 </style>
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FBF7EE"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire"><meta name="description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta property="og:type" content="website"><meta property="og:site_name" content="Campfire essays"><meta property="og:title" content="Get unstuck."><meta property="og:description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta property="og:url" content="https://campfire.michaelcolumbus.com/"><meta property="og:image" content="https://campfire.michaelcolumbus.com/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Get unstuck. (a notebook-style trail map)"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Get unstuck."><meta name="twitter:description" content="Soft skills, frameworks and other helpful models to add to your toolkit for maxxing your life."><meta name="twitter:image" content="https://campfire.michaelcolumbus.com/og/home.png"><link rel="canonical" href="https://campfire.michaelcolumbus.com/">
 </head>
@@ -171,7 +168,7 @@ function toolCard(slug, label) {
   const e = bySlug[slug];
   const k = (e.kind || 'Skill').toLowerCase();
   return '<details class="tool" data-slug="' + slug + '"><summary>' +
-    '<span class="mbadge ' + k + '" aria-hidden="true"><span class="em">' + (e.emoji || '') + '</span></span>' +
+    '<span class="mbadge" aria-hidden="true"><img class="badge-img" src="art/badges/' + e.slug + '.webp" alt="" width="46" height="46" loading="lazy"></span>' +
     '<span class="tmeta">' + (label ? '<span class="note">' + esc(label) + '</span>' : '') +
     '<span class="tname">' + esc(e.title) + '<span class="kind ' + k + '">' + esc(e.kind || '') + '</span></span><span class="topen">“' + esc(e.open) + '”</span></span></summary>' +
     '<div class="tbody">' + e.html + '<div class="src">Verbatim Campfire essay</div></div></details>';
