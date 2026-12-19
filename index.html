@@ -66,7 +66,15 @@ textarea:focus{outline:2px solid var(--moss);outline-offset:1px}
 .checks li:last-child{border-bottom:none}
 .checks b{display:block;font-size:15.5px}
 .checks q{font-style:italic;color:var(--ink2)}
-.ownai{margin:18px 0 0;font-size:13px;color:var(--ink2);text-align:right}
+.actbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 0;font-family:var(--ui)}
+.actbar .actmsg{font-size:12.5px;color:var(--mossd);font-style:italic;margin-right:auto}
+.actbar button{border-radius:999px;padding:5px 14px;font-family:var(--ui);font-size:13px;cursor:pointer;line-height:1.4}
+.actbar .takekit{border:1px solid var(--moss);background:#eef0df;color:var(--mossd);font-weight:600;box-shadow:1px 2px 0 rgba(58,48,37,.08)}
+.actbar .takekit:hover{background:#e6ead2}
+.actbar .resetbtn{border:1px solid #b9ab8c;background:var(--paper2);color:var(--ink2)}
+.actbar .resetbtn:hover{border-color:var(--moss);color:var(--ink)}
+.actbar button:focus-visible{outline:2px solid var(--ember2);outline-offset:2px}
+.actbar button[hidden]{display:none}
 .copyprompt{border:none;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .copyprompt:hover{color:var(--ink)}
 .launch{margin-top:10px;padding-top:9px;border-top:1.5px dashed #cdbf9f}
@@ -245,10 +253,12 @@ function aiLinks(p) {
 }
 const OWN_PROMPTS = {};
 let ownSeq = 0;
-function ownAiLine(p) {
-  const id = 'own' + (++ownSeq);
+function ownAiLine(p, mode) {
+  const id = (mode || 'B') + 'own' + (++ownSeq);
   OWN_PROMPTS[id] = p;
-  return '<p class="ownai">Prefer to keep going in your own AI? <button type="button" class="copyprompt" data-own="' + id + '">Copy prompt</button></p>';
+  return '<div class="actbar" data-mode="' + (String(id).indexOf('A') === 0 ? 'A' : 'B') + '"><span class="actmsg" aria-live="polite"></span>' +
+    '<button type="button" class="takekit" hidden>Take away kit</button>' +
+    '<button type="button" class="resetbtn">↺ Reset</button></div>';
 }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
@@ -291,7 +301,7 @@ $('#goA').addEventListener('click', () => {
     '<div class="paid" id="paid"><p class="invite">Next time work gets messy, keep Campfire open <button class="btn quiet" type="button" id="keepOpen">Keep it open →</button></p><p class="note" id="keepNote" hidden>It’s here whenever you need it.</p></div>' +
     '<div class="next"><div class="sec">What usually comes next</div><div class="tools">' + s.next.map(t => toolCard(t)).join('') + '</div>' +
     '<div class="foot"><button class="chip" type="button" id="copyLink">Copy link for a friend</button><span class="copied" id="copied"></span><a href="./">Explore all ' + ESSAYS.length + ' Campfire tools →</a></div></div>' +
-    ownAiLine(promptFor(s.situation, text, s.tools));
+    ownAiLine(promptFor(s.situation, text, s.tools), 'A');
   $('#afterA').hidden = false;
   $('#keepOpen').addEventListener('click', () => { $('#keepNote').hidden = false; });
   $('#copyLink').addEventListener('click', async () => {
@@ -356,7 +366,7 @@ function pullTools(forcedLens) {
   $("#afterB").innerHTML = picks.length
     ? '<div class="secrow"><div class="sec">What applies here</div>' + flipHtml + '</div><div class="tools" id="toolsB">' + picks.map(t => toolCard(t)).join("") + "</div>" + lensPanel("Lens: " + label, text, picks)
     : '<div class="secrow"><div class="sec">What applies here</div>' + flipHtml + '</div><div class="panel"><p style="margin:0">Nothing in the current 25 essays hits this directly yet—try different words or switch lens.</p></div>';
-  if (picks.length) $("#afterB").innerHTML += ownAiLine(promptFor("Lens: " + label, text, picks));
+  $("#afterB").innerHTML += ownAiLine(picks.length ? promptFor("Lens: " + label, text, picks) : promptFor("Lens: " + label, text, r.slice(0, 3).map(x => x[1])), 'B');
   if (CAMPFIRE_AI_ENDPOINT) { const oldAi = document.getElementById('liveAiB'); if (oldAi) oldAi.remove(); } // innerHTML above detaches the card; re-placed by runLiveAI
   runLiveAI("B", text, label, picks.length ? picks : r.slice(0, 3).map(x => x[1]));
   $("#afterB").hidden = false;
@@ -608,11 +618,11 @@ function fbShow(card, ctx) {
 /* ---------- Run log pings: dwell, engagement, immediate bounce (no cookies, no identifiers) ---------- */
 const CAMPFIRE_PING_ENDPOINT = CAMPFIRE_AI_ENDPOINT ? CAMPFIRE_AI_ENDPOINT.replace(/\/api\/breakdown$/, '/api/ping') : '';
 let curRun = null; // { id, renderedAt, engaged, leftSent }
-function runPing(run, leaving) {
+function runPing(run, leaving, takeaway) {
   if (!run || !run.id || !CAMPFIRE_PING_ENDPOINT) return;
   const dwell = run.renderedAt ? Date.now() - run.renderedAt : 0;
   const bounced = leaving && !run.engaged && dwell < 12000 ? 1 : 0;
-  const body = JSON.stringify({ id: run.id, dwellMs: dwell, engaged: run.engaged ? 1 : 0, bounced });
+  const body = JSON.stringify({ id: run.id, dwellMs: dwell, engaged: run.engaged ? 1 : 0, bounced, takeaway: takeaway ? 1 : 0 });
   try {
     if (leaving && navigator.sendBeacon) {
       if (navigator.sendBeacon(CAMPFIRE_PING_ENDPOINT, new Blob([body], { type: 'text/plain' }))) return;
@@ -637,6 +647,74 @@ document.addEventListener('click', ev => {
   if (ev.target.closest('.rnlink, .copyprompt, .fbv, .fbsend, .flipLens')) markRunEngaged();
 }, true);
 
+/* ---------- Fit-based visibility, Take away kit, Reset ---------- */
+const kitState = { A: null, B: null }; // { prompt, answer, slugs, done, fit }
+function modeRoot(mode) { return document.getElementById(mode === 'A' ? 'modeA' : 'modeB'); }
+function fitOfText(text) {
+  const first = String(text || '').replace(/^\s+/, '').split('\n')[0];
+  const f = parseFitLine(first);
+  return f ? f.level : null;
+}
+function setMatchedVisible(mode, visible) {
+  const root = modeRoot(mode);
+  if (!root) return;
+  const els = mode === 'B'
+    ? root.querySelectorAll('#afterB .secrow, #afterB #toolsB, #afterB #lens, #afterB > .panel')
+    : root.querySelectorAll(':scope > .sec, #toolsA, #afterA #lens, #afterA .next');
+  els.forEach(e => { e.hidden = !visible; });
+}
+function actBar(mode) { return modeRoot(mode) ? modeRoot(mode).querySelector('.actbar') : null; }
+function updateKitButton(mode) {
+  const bar = actBar(mode); if (!bar) return;
+  const k = kitState[mode];
+  bar.querySelector('.takekit').hidden = !(k && k.done && k.fit !== 'none');
+}
+function applyFitVisibility(mode, text, finished) {
+  const fit = fitOfText(text);
+  if (fit === 'none') setMatchedVisible(mode, false);
+  else if (fit) setMatchedVisible(mode, true);
+  if (finished && kitState[mode]) { kitState[mode].fit = fit; kitState[mode].done = true; updateKitButton(mode); }
+}
+function takeawayText(mode) {
+  const k = kitState[mode] || {};
+  let out = k.prompt || '';
+  if (k.answer) out += '\n\nCampfire breakdown for my situation:\n' + k.answer.trim();
+  return out.trim();
+}
+async function onTakeKit(btn) {
+  const bar = btn.closest('.actbar'); const mode = bar.dataset.mode;
+  const ok = await copyText(takeawayText(mode));
+  const msg = bar.querySelector('.actmsg');
+  msg.textContent = ok ? 'Copied your take-away kit.' : 'Couldn’t copy. Try again.';
+  clearTimeout(msg._t); msg._t = setTimeout(() => { msg.textContent = ''; }, 3500);
+  if (curRun && curRun.id) { curRun.engaged = true; runPing(curRun, false, true); }
+}
+function onReset(btn) {
+  const mode = btn.closest('.actbar').dataset.mode;
+  if (curRun && curRun.id && !curRun.leftSent) leaveRun();
+  curRun = null;
+  kitState[mode] = null;
+  if (aiCtl[mode]) { aiCtl[mode].abort(); aiCtl[mode] = null; }
+  const card = document.getElementById('liveAi' + mode); if (card) card.remove();
+  let ta;
+  if (mode === 'B') {
+    ta = $('#txtB');
+    $('#afterB').hidden = true; $('#afterB').innerHTML = '';
+    ta.value = ''; counter(ta, $('#cntB')); syncCyc();
+  } else {
+    ta = $('#txtA');
+    $('#afterA').hidden = true; $('#afterA').innerHTML = '';
+    ta.value = ''; counter(ta, $('#cntA'));
+    setMatchedVisible('A', true);
+  }
+  ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+}
+document.addEventListener('click', ev => {
+  const kit = ev.target.closest('.takekit'); if (kit) { onTakeKit(kit); return; }
+  const rs = ev.target.closest('.resetbtn'); if (rs) { onReset(rs); }
+});
+
 async function runLiveAI(mode, question, lens, slugs) {
   if (!CAMPFIRE_AI_ENDPOINT) return;
   if (aiCtl[mode]) aiCtl[mode].abort();
@@ -649,8 +727,11 @@ async function runLiveAI(mode, question, lens, slugs) {
   card.querySelector('.aistat').hidden = false;
   card.querySelector('.livebody').innerHTML = '';
   const oldFb = card.querySelector('.aifb'); if (oldFb) oldFb.remove();
+  kitState[mode] = { prompt: OWN_PROMPTS[(mode === 'A' ? 'A' : 'B') + 'own' + ownSeq] || promptFor('', question, slugs || []), answer: '', slugs: slugs || [], done: false, fit: null };
+  setMatchedVisible(mode, true);
+  updateKitButton(mode);
   aiPlace(mode, card);
-  const drop = () => { card.remove(); if (mode === 'B') document.querySelectorAll('#afterB .lensfallback').forEach(f => f.hidden = false); syncBackLinks(); };
+  const drop = () => { card.remove(); if (mode === 'B') document.querySelectorAll('#afterB .lensfallback').forEach(f => f.hidden = false); syncBackLinks(); setMatchedVisible(mode, true); if (kitState[mode]) { kitState[mode].done = false; } updateKitButton(mode); };
   const timer = setTimeout(() => ctl.abort('timeout'), 45000);
   try {
     const res = await fetch(CAMPFIRE_AI_ENDPOINT, {
@@ -674,6 +755,7 @@ async function runLiveAI(mode, question, lens, slugs) {
       if (text) {
         card.querySelector('.aistat').hidden = true; card.classList.add('streaming');
         card.querySelector('.livebody').innerHTML = aiRender(text, false);
+        applyFitVisibility(mode, text, false);
       }
     }
     handle(buf);
@@ -681,8 +763,11 @@ async function runLiveAI(mode, question, lens, slugs) {
     if (failed || !text.trim()) { drop(); return; }
     card.querySelector('.aistat').hidden = true;
     card.querySelector('.livebody').innerHTML = aiRender(text, true);
-    fbShow(card, { question: String(question || '').slice(0, 700), lens: lens || '', mode, essays: (slugs || []).slice(0, 5), answer: text.replace(/^\s*\**FIT:[^\n]*\n?/i, '').slice(0, 3000) });
+    const cleanAnswer = text.replace(/^\s*\**FIT:[^\n]*\n?/i, '');
+    fbShow(card, { question: String(question || '').slice(0, 700), lens: lens || '', mode, essays: (slugs || []).slice(0, 5), answer: cleanAnswer.slice(0, 3000) });
     syncBackLinks();
+    if (kitState[mode]) kitState[mode].answer = cleanAnswer;
+    applyFitVisibility(mode, text, true);
     if (curRun === myRun) myRun.renderedAt = Date.now();
   } catch (e) {
     if (ctl.signal.aborted && aiCtl[mode] !== ctl) return; // superseded by a newer submit
